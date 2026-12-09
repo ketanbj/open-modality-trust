@@ -19,3 +19,12 @@ Strict revocation requires a cooperating effect boundary. A pre-handler check is
 not automatically atomic with a later remote or physical effect. Unsupported
 commit semantics must be reported explicitly, not hidden behind a successful
 transport handshake.
+
+The opt-in [v2 conjunction](../spec/composition-profile.md) trusts disjoint display,
+controller and owner keys and a verifier-selected durable policy. It compares the
+full stored challenge set, rather than trusting shared interaction labels. Both
+evidence legs and the separate grant are consumed with one local receipt. The
+guarantees remain modality-indexed: conjunction establishes no proximity, scene
+truth, toucher identity, human consent or fresh physical capture. Trusted policy
+migration invalidates outstanding profiles and forbids reuse of earlier versions.
+It does not retract committed history or make an external effect atomic.

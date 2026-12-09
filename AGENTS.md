@@ -1,7 +1,8 @@
 # open-modality-trust agent guide
 
 This is the umbrella and shared local verifier. OpenAST/OpenATT use `core/`;
-OpenAVT is independent. The implemented gate checks one modality per local receipt.
+OpenAVT is independent. The v1 gate checks one modality per local receipt; opt-in
+`composition.py` checks an exact sight AND tactile set under a separate v2 domain.
 General composition, selective acquisition and cloud integration remain research.
 
 ## Read first

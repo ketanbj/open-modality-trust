@@ -10,7 +10,15 @@ and force-trace parsers, signed public fixtures and local signal assumptions.
 python -m pytest core/tests modalities/openast/tests modalities/openatt/tests
 ```
 
-Benchmark runners add a common serial attack taxonomy and selected concurrency
-schedules. General evidence composition, handoff invalidation and full agent-output
-IFC remain proposed research. Workspace structure is checked separately by
+`core/tests/test_composition.py` adds the opt-in v2 sight AND tactile profile:
+valid completion, missing slots, complete challenge-set binding, cross-interaction
+splicing (including equal interaction strings), every action field, audience,
+profile downgrade, wrong modality/issuer, expiry, issuer/grant/policy changes after
+appraisal, durable late revocation, restart replay, all-write rollback and eight
+concurrent duplicates. It also checks v1 compatibility, separate grant domains,
+immutable input snapshots, disjoint trust roots and modality-indexed guarantees.
+
+Benchmark runners add serial policy controls and selected concurrency schedules.
+General composition, selective acquisition and full agent-output IFC remain
+proposed research. Workspace structure is checked separately by
 `scripts/check_workspace.py`; passing it is not protocol validation.

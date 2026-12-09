@@ -8,6 +8,8 @@
 - OpenATT bounded CSV/force processing, controller signatures and pattern checks.
 - Reproducible generated-channel, finite policy and local concurrency benchmarks.
 - Source-hash checks, public synthetic fixtures and research draft papers.
+- Opt-in v2 sight AND tactile conjunction with an exact persisted challenge set,
+  distinct signing domain, independent grants and one transactional local receipt.
 
 These are engineering reference implementations. They do not establish novel
 cryptography, physical association, human consent or a general composition result.

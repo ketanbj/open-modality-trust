@@ -1,0 +1,62 @@
+# Implemented conjunction profile v2
+
+This opt-in profile is implemented in `modality_trust.composition`. The original
+[local profile v1](local-profile.md), signing domain, grants and single-modality
+gateway remain unchanged. The initial v2 predicate requires **sight AND tactile**.
+
+The trusted `CompositionGateway` selects an immutable `CompositionProfile` for
+an `Action`. Its digest covers version 2, audience, the complete action
+(principal, operation, resource, purpose and arguments), exact request digest,
+both required modalities, modality-indexed required guarantees, permitted
+assumptions and policy version. Agents cannot choose a weaker profile at commit.
+
+`challenge_set(action)` persists one unpredictable interaction identifier and two
+distinct unpredictable nonces. Each challenge has exactly `v`, `audience`,
+`modality`, `nonce`, `interaction_id`, `request_digest`, `profile_digest`,
+`issued_at` and `expires_at`. The lifetime is 1–120 seconds. The complete set and
+profile are stored, together with each exact challenge. Equal interaction strings
+alone are insufficient. Every signed response covers its full challenge plus its
+existing modality-specific observation; the observation's meaning is unchanged.
+
+The envelope has exactly `protected` and `signature`; protected fields are exactly
+`v=2`, `kind`, `issuer`, `body`. Ed25519 signs
+`OpenModalityTrust/composition/2` followed by a zero byte and the restricted
+canonical protected JSON bytes. The codec and bounds are the v1 codec,
+not RFC 8785. Evidence kinds are `sight-evidence` and `tactile-evidence`;
+authorization uses `composition-grant`. Unsupported versions fail closed.
+v1 and v2 credentials cannot be substituted for one another.
+
+`grant(owner, gateway.profile(action), now=...)` supplies independent owner
+authorization. Its body contains `id`, `principal`, `audience`, `request_digest`,
+`profile_digest`, `required_modalities`, `policy_version`, `issued_at` and
+`expires_at`. Registration records its complete token digest; revocation tombstones
+apply even before registration. The lifetime is 1–3600 seconds. Owner keys and
+both modality key sets must be disjoint. Enrollment, the verifier process, clock
+and SQLite administrator remain trusted.
+
+`commit_composition(evidence, token, action, interaction_id)` accepts exactly two
+slots, independently verifies each issuer and appraises its observation, then
+compares each full challenge with the stored set. Under one SQLite write
+transaction it rechecks current policy/profile, exact interaction and challenge
+rows, expiry, issuer/grant revocation, token digest and consumption state.
+Both challenges, interaction, grant and one receipt commit together; failure
+rolls them all back. Concurrent duplicates yield at most one receipt.
+
+The receipt indexes guarantees and assumptions by modality. Sight establishes a
+signed statement; tactile establishes reported contact and public pattern match
+under the trusted controller/sensor-path assumption. Permission is a separate
+`authorization` field. No union or additional co-location, physical resource
+association, toucher identity or human consent guarantee is derived. Raw evidence,
+grants and nonces are omitted. This transaction covers only the local ledger,
+never a remote operation or actuator.
+
+Policy is durable. Constructor settings initialize a new database; restart reads
+its persisted policy. Only trusted administration calls `configure_policy`.
+Changing assumptions requires a new policy version. Previously used versions
+cannot be restored, so migrations cannot resurrect an old interaction. Selective
+reacquisition and arbitrary modality predicates remain unsupported. Voice can use
+a separately trusted `voice-handoff` assertion in the v2 domain, but is outside
+this predicate and supplies no downstream permission.
+
+See [conformance](../conformance/README.md) for the executable matrix and
+[the RFC](../docs/rfc-context-bound-handoff.md) for the original proposal.

@@ -60,5 +60,15 @@ ablation and an equally expressive sequential typed-policy control. The latter
 shares crypto/adapter primitives but checks policy separately from the SQL gate;
 agreement is not an independent audit or proof of novelty.
 
-Composition, voice integration, acquisition scheduling, cloud enforcement and
-formal proofs remain research. A configured issuer can still lie.
+The opt-in `modality_trust.composition` module implements sight AND tactile
+conjunction under [a separate v2 profile](../spec/composition-profile.md).
+`CompositionGateway.challenge_set(action)` issues both legs;
+`grant(owner, gateway.profile(action), now=...)` authorizes that exact profile;
+`commit_composition(evidence_by_modality, token, action, interaction_id)` consumes
+both legs and the grant with one receipt. The original imports and v1 behavior
+remain unchanged. See [conformance](../conformance/README.md) for downgrade,
+splicing, policy migration and transaction tests.
+
+General composition, acquisition scheduling, cloud enforcement and formal proofs
+remain research. Voice assertions are a separate adapter increment outside the
+initial predicate. A configured issuer can still lie.

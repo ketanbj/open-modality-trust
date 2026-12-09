@@ -2,7 +2,8 @@
 
 Version 0.1 is a design draft. Schemas describe record shape, not cryptographic
 verification or authority. They are not current OpenAVT wire formats or the accepted OpenAST/OpenATT
-local signing profile. See [the implemented profile](local-profile.md).
+local signing profile. See [the implemented v1 profile](local-profile.md) and
+[the opt-in v2 conjunction](composition-profile.md).
 
 - `evidence.schema.json`: a claim, provenance and its explicitly stated guarantees.
 - `action-contract.schema.json`: the conditions required before a specific action.

@@ -33,3 +33,5 @@ Input limits and protocol details are executable in `crypto.py`, `gateway.py` an
 the modality validators. Deployment needs authenticated enrollment, protected keys,
 a trustworthy clock, retention/cleanup and external effect enforcement. The current
 one-modality gate does not implement general conjunction or evidence scheduling.
+The separate opt-in [v2 composition profile](composition-profile.md) implements a
+bounded sight AND tactile predicate without changing this v1 wire format.

@@ -4,6 +4,7 @@
 |---|---|---|
 | Restricted JSON and signature envelopes | [crypto.py](../core/src/modality_trust/crypto.py) | [core tests](../core/tests/test_core.py) |
 | Immutable actions, challenges, owner grants and transactional local receipts | [gateway.py](../core/src/modality_trust/gateway.py) | [core tests](../core/tests/test_core.py) |
+| Opt-in v2 sight AND tactile profiles, challenge sets and receipts | [composition.py](../core/src/modality_trust/composition.py) | [composition tests](../core/tests/test_composition.py), [profile](../spec/composition-profile.md) |
 | Shared experimental fixtures and policy controls | [benchmark.py](../core/src/modality_trust/benchmark.py) | Modality raw reports and source-hash checks |
 | Exact checked-out submodule revisions | [check_workspace.py](../scripts/check_workspace.py), [.gitmodules](../.gitmodules) | `make check-workspace` |
 | Human/agent documentation links | [check_docs.py](../scripts/check_docs.py) | `make check-docs` |

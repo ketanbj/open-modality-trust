@@ -1,6 +1,9 @@
 # RFC: Context-bound multimodal evidence composition
 
-Status: proposal, not implemented. 2026-12-08.
+Status: initial sight/tactile conjunction implemented and tested; voice is a
+separate adapter increment. 2026-12-08. See the
+[implemented v2 profile](../spec/composition-profile.md). This is a bounded local
+experiment, not a general composition proof or physical deployment.
 
 ## Research question
 
