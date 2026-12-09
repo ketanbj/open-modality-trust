@@ -78,6 +78,13 @@ maintain the evidence an action needs, obtain additional support when context
 changes, and refuse conclusions the evidence cannot justify. General cross-modal
 composition and selective evidence acquisition remain proposed work.
 
+An opt-in [v2 conjunction profile](spec/composition-profile.md) now requires both
+sight and tactile evidence for one exact action and separate owner grant. It
+persists the complete challenge set and consumes both legs with one local
+receipt. Guarantees stay indexed by modality; no physical association or consent
+is inferred. The original v1 single-modality API and recorded measurements remain
+unchanged. See [conformance](conformance/README.md) for the executable failure matrix.
+
 For agent builders, this offers an inspectable boundary between perception and
 tool execution. For participating businesses and device operators, it makes the
 requested action and delegated permission explicit. For researchers, it supplies

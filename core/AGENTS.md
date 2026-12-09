@@ -13,6 +13,8 @@ one level up; core tests also need the installed OpenAST and OpenATT packages.
   this is evaluation support, not the public action API.
 - `tests/test_core.py`: malformed input, exact scope, role separation, one-use
   state, concurrency, rollback, late registration and unsupported guarantees.
+- `src/modality_trust/composition.py`: opt-in v2 sight AND tactile profiles,
+  exact persisted challenge sets and conjunctive owner grants; `tests/test_composition.py`.
 
 ## Preserve these invariants
 
@@ -29,5 +31,7 @@ one level up; core tests also need the installed OpenAST and OpenATT packages.
 The gateway clock, configured keys, process and SQLite administrator are trusted.
 Do not silently convert the restricted local profile to JOSE/COSE/RFC 8785 or the
 umbrella draft schema. A wire-format change needs an explicit version and matching
-adapter/documentation changes. No general composition or production enrollment is
-implemented. Document changed assumptions alongside code changes.
+adapter/documentation changes. The separate v2 conjunction is documented in
+`spec/composition-profile.md`; v1 measured source files remain unchanged. No
+general composition or production enrollment is implemented. Document changed
+assumptions alongside code changes.

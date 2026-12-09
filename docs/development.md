@@ -15,6 +15,7 @@ make install
 make help
 make check
 make demo
+make demo-composition
 ```
 
 For an existing clone, initialize exact pinned checkouts with:
@@ -98,6 +99,12 @@ Draft schemas describe proposed record shapes; the [local profile](../spec/local
 and implementation define accepted credentials today.
 
 ## Evidence and local material
+
+The opt-in conjunction experiment uses the published child revisions pinned by
+this workspace. Run `make benchmark-composition` with a fresh
+`COMPOSITION_OUT=output/composition/new-report.json`; the script refuses existing
+or non-output paths. Its source matrix, independent typed control and transaction
+schedules run in core tests. See [benchmarks](../benchmarks/README.md) for limits.
 
 The [evidence index](../research/README.md) points to actual reports. Preserve dated
 snapshots and measured source hashes. New runs belong in ignored output paths;

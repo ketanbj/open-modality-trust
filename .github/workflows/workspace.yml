@@ -27,4 +27,6 @@ jobs:
       - run: python modalities/openatt/scripts/verify_evidence.py
       - run: python -m openast demo --output output/ci-sight
       - run: python -m openatt demo --output output/ci-tactile
+      - run: python scripts/demo_composition.py --output output/ci-composition
+      - run: python scripts/benchmark_composition.py --repetitions 1 --output output/ci-composition-report.json
       - run: python -m build core

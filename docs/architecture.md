@@ -14,9 +14,13 @@ The common path is observation -> evidence -> appraised claims -> action contrac
    commit boundary. The language model proposes actions but cannot mint authority.
 
 OpenAVT is an independent implementation. OpenAST and OpenATT use the implemented
-local profile in `core/`, not the draft common schemas. The core checks one
-modality per receipt. There is no current general cross-modal security guarantee,
-voice integration, evidence acquisition scheduler or physical deployment.
+local profile in `core/`, not the draft common schemas. The original core path
+checks one modality per receipt. An opt-in
+[v2 conjunction](../spec/composition-profile.md) checks both sight and tactile
+against one persisted exact profile/challenge set and separate owner grant.
+Guarantees remain indexed by modality. There is no general cross-modal security
+guarantee, evidence acquisition scheduler or physical deployment. Voice handoff
+assertions remain a separate increment outside the initial conjunction.
 
 The only implemented shared effect is a local SQLite receipt: grant and issuer
 revocation, expiry, one-use state and receipt insertion share a write transaction.
