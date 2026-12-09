@@ -99,7 +99,8 @@ def test_valid_conjunction_receipt_and_restart(case):
     assert "reported-contact" in receipt["guarantees"]["tactile"]
     assert "reported-contact" not in receipt["guarantees"]["sight"]
     assert receipt["authorization"] == "delegated-permission"
-    assert not {"physical-proximity", "human-consent", "resource-association"} & set(str(receipt).split())
+    for values in receipt["guarantees"].values():
+        assert not {"physical-proximity", "human-consent", "resource-association"} & set(values)
     assert state(gateway) == {"interactions": [(1,)], "challenges": [(1,), (1,)], "grants": [(1,)]}
     restarted = CompositionGateway(
         gateway.database,
