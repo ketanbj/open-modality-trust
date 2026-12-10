@@ -298,9 +298,7 @@ class CompositionGateway(Gateway):
             if row[1]:
                 connection.commit()
                 return False
-            connection.execute(
-                "INSERT OR IGNORE INTO cancelled_interactions VALUES (?)", (interaction_id,)
-            )
+            connection.execute("INSERT OR IGNORE INTO cancelled_interactions VALUES (?)", (interaction_id,))
             connection.commit()
             return True
 
