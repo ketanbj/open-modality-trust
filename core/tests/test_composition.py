@@ -584,7 +584,10 @@ def test_refresh_cannot_resurrect_invalid_interaction(case, change, reason):
     before = state(gateway)
     with pytest.raises(Denied, match=reason):
         gateway.refresh_challenge(
-            action, original["interaction_id"], "sight", expected_nonce=original["challenges"]["sight"]["nonce"]
+            action,
+            original["interaction_id"],
+            "sight",
+            expected_nonce=original["challenges"]["sight"]["nonce"],
         )
     assert state(gateway) == before
     assert not gateway.effects()
@@ -599,7 +602,10 @@ def test_refresh_during_appraisal_invalidates_commit(case, monkeypatch):
     def refresh(*args):
         result = appraise(*args)
         gateway.refresh_challenge(
-            action, original["interaction_id"], "sight", expected_nonce=original["challenges"]["sight"]["nonce"]
+            action,
+            original["interaction_id"],
+            "sight",
+            expected_nonce=original["challenges"]["sight"]["nonce"],
         )
         return result
 
@@ -619,7 +625,10 @@ def test_refresh_rollback_preserves_original_evidence(case):
         )
     with pytest.raises(sqlite3.IntegrityError):
         gateway.refresh_challenge(
-            action, original["interaction_id"], "sight", expected_nonce=original["challenges"]["sight"]["nonce"]
+            action,
+            original["interaction_id"],
+            "sight",
+            expected_nonce=original["challenges"]["sight"]["nonce"],
         )
     assert state(gateway) == before
     with sqlite3.connect(gateway.database) as connection:
@@ -638,3 +647,38 @@ def test_retained_leg_is_rechecked_for_revocation(case):
         commit(case, evidence={**evidence, "sight": fresh_sight})
     assert state(gateway)["grants"] == [(0,)]
     assert not gateway.effects()
+
+
+def test_concurrent_refresh_and_commit_are_serialized(case):
+    gateway, action, original, *_ = case
+    barrier = threading.Barrier(2)
+
+    def refresh():
+        barrier.wait(timeout=10)
+        try:
+            gateway.refresh_challenge(
+                action,
+                original["interaction_id"],
+                "sight",
+                expected_nonce=original["challenges"]["sight"]["nonce"],
+            )
+            return True
+        except Denied as error:
+            assert str(error) == "unknown-or-consumed-interaction"
+            return False
+
+    def attempt():
+        barrier.wait(timeout=10)
+        try:
+            commit(case)
+            return True
+        except Denied as error:
+            assert str(error) in {"challenge-set-mismatch", "unknown-or-consumed-interaction"}
+            return False
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        refresh_result, commit_result = pool.submit(refresh), pool.submit(attempt)
+        refreshed, committed = refresh_result.result(), commit_result.result()
+    assert refreshed != committed
+    assert len(gateway.effects()) == int(committed)
+    assert state(gateway)["grants"] == [(int(committed),)]
