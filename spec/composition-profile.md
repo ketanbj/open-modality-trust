@@ -53,8 +53,41 @@ never a remote operation or actuator.
 Policy is durable. Constructor settings initialize a new database; restart reads
 its persisted policy. Only trusted administration calls `configure_policy`.
 Changing assumptions requires a new policy version. Previously used versions
-cannot be restored, so migrations cannot resurrect an old interaction. Selective
-reacquisition and arbitrary modality predicates remain unsupported. Voice can use
+cannot be restored, so migrations cannot resurrect an old interaction.
+
+The trusted application can explicitly abandon an outstanding interaction with
+`gateway.cancel_interaction(interaction_id)`. The call returns `True` for a new or
+previous cancellation, `False` if a receipt already committed, and denies unknown
+or foreign-audience IDs. A durable cancellation record is written under the same
+SQLite write lock as commit; a cancellation that wins the race prevents any
+receipt even when it occurs during appraisal. If commit wins, cancellation
+cannot undo the receipt. Cancellation preserves the grant and does not consume
+the challenges or change the policy. A fresh interaction may use a still-current
+grant for the same exact profile, but must obtain both fresh proofs. To withdraw
+permission itself, the owner must separately revoke the grant. Only trusted
+application code may call cancellation; it is not exposed to untrusted agents.
+Cancellation does not detect a context change automatically.
+
+For a change known by the trusted application to affect exactly one modality,
+`gateway.refresh_challenge(action, interaction_id, modality, expected_nonce=old_nonce)`
+retires that challenge and returns the current complete set with a replacement
+nonce. The other challenge, action, profile, interaction identifier and original
+deadline are unchanged. A stale expected nonce is denied. The operation requires
+both challenges to remain current, the interaction to be active and the profile
+to match current policy. It atomically retires the old challenge, inserts the
+replacement and updates the stored set under the same write lock as commit.
+Any commit appraising the earlier set loses if refresh wins; rollback preserves
+the previous set. A replacement does not extend the evidence lifetime or
+authorize execution. Both proofs and the original independent grant are fully
+verified again at commit, including current revocation and expiry.
+
+This is explicit selective reacquisition, not automatic dependency inference.
+Only a trusted application that knows the other observation remains relevant
+may refresh one leg. If the action, policy, shared context or other dependency
+changes, cancel the whole interaction and obtain fresh evidence as appropriate.
+In a same-profile two-leg case this can reduce reacquisition from two new proofs
+to one; this is a structural count, not a measured physical-channel performance
+gain. Arbitrary modality predicates remain unsupported. Voice can use
 a separately trusted `voice-handoff` assertion in the v2 domain, but is outside
 this predicate and supplies no downstream permission.
 

@@ -189,6 +189,7 @@ class CompositionGateway(Gateway):
                 CREATE TABLE IF NOT EXISTS interactions (
                     id TEXT PRIMARY KEY, document BLOB NOT NULL, profile BLOB NOT NULL,
                     consumed INTEGER NOT NULL DEFAULT 0);
+                CREATE TABLE IF NOT EXISTS cancelled_interactions (id TEXT PRIMARY KEY);
             """)
             connection.execute(
                 "INSERT OR IGNORE INTO composition_policy VALUES (1, ?)", (canonical(initial),)
@@ -279,6 +280,88 @@ class CompositionGateway(Gateway):
             connection.commit()
             return result
 
+    def cancel_interaction(self, interaction_id: str) -> bool:
+        """Cancel an existing interaction at the trusted application boundary.
+
+        True means cancelled (including a repeated cancellation); False means a
+        receipt already committed. Unknown or foreign-audience IDs are denied.
+        This invalidates only the interaction, not its independently scoped grant.
+        """
+        identifier(interaction_id)
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT profile, consumed FROM interactions WHERE id=?", (interaction_id,)
+            ).fetchone()
+            if row is None or unpack(row[0])["audience"] != self.audience:
+                raise Denied("unknown-interaction")
+            if row[1]:
+                connection.commit()
+                return False
+            connection.execute("INSERT OR IGNORE INTO cancelled_interactions VALUES (?)", (interaction_id,))
+            connection.commit()
+            return True
+
+    def refresh_challenge(
+        self, action: Action, interaction_id: str, modality: str, *, expected_nonce: str
+    ) -> dict:
+        """Retire one challenge without changing the action, profile or deadline.
+
+        Trusted application code selects the affected modality. The expected nonce
+        prevents stale invalidation requests from retiring a newer challenge.
+        Unchanged evidence must still be independently appraised at commit.
+        """
+        identifier(interaction_id)
+        identifier(expected_nonce)
+        if type(modality) is not str or modality not in MODALITIES:
+            raise ValueError("unsupported modality")
+        with self._connect() as connection:
+            connection.execute("BEGIN IMMEDIATE")
+            row = connection.execute(
+                "SELECT document, profile, consumed FROM interactions WHERE id=?", (interaction_id,)
+            ).fetchone()
+            if row is None or unpack(row[1])["audience"] != self.audience:
+                raise Denied("unknown-interaction")
+            if row[2]:
+                raise Denied("unknown-or-consumed-interaction")
+            if connection.execute(
+                "SELECT 1 FROM cancelled_interactions WHERE id=?", (interaction_id,)
+            ).fetchone():
+                raise Denied("interaction-cancelled")
+            if row[1] != canonical(self._profile(connection, action).document):
+                raise Denied("profile-or-action-mismatch")
+            current = unpack(row[0])
+            challenges = current["challenges"]
+            old = challenges[modality]
+            if old["nonce"] != expected_nonce:
+                raise Denied("challenge-replaced")
+            now = integer(self.clock())
+            for challenge in challenges.values():
+                if not challenge["issued_at"] <= now < challenge["expires_at"]:
+                    raise Denied("expired-at-refresh")
+                stored = connection.execute(
+                    "SELECT document, consumed FROM challenges WHERE nonce=?", (challenge["nonce"],)
+                ).fetchone()
+                if stored is None or stored[0] != canonical(challenge) or stored[1]:
+                    raise Denied("unknown-or-consumed-challenge")
+            nonce = secrets.token_hex(16)
+            while (
+                nonce == interaction_id
+                or connection.execute("SELECT 1 FROM challenges WHERE nonce=?", (nonce,)).fetchone()
+            ):
+                nonce = secrets.token_hex(16)
+            replacement = dict(old, nonce=nonce, issued_at=now)
+            challenges[modality] = replacement
+            connection.execute("UPDATE challenges SET consumed=1 WHERE nonce=?", (expected_nonce,))
+            connection.execute(
+                "INSERT INTO challenges(nonce, document) VALUES (?, ?)", (nonce, canonical(replacement))
+            )
+            connection.execute(
+                "UPDATE interactions SET document=? WHERE id=?", (canonical(current), interaction_id)
+            )
+            connection.commit()
+            return current
+
     def _composition_grant(self, token):
         try:
             protected = verify(token, self.delegators, "composition-grant")
@@ -348,6 +431,10 @@ class CompositionGateway(Gateway):
                 if row is None:
                     raise Denied("unknown-interaction")
                 encoded_set, encoded_profile = row
+                if connection.execute(
+                    "SELECT 1 FROM cancelled_interactions WHERE id=?", (interaction_id,)
+                ).fetchone():
+                    raise Denied("interaction-cancelled")
                 profile = self._profile(connection, action)
             if encoded_profile != canonical(profile.document):
                 raise Denied("profile-or-action-mismatch")
@@ -399,6 +486,10 @@ class CompositionGateway(Gateway):
             ).fetchone()
             if row is None or row[0] != encoded_set or row[1] != encoded_profile or row[2]:
                 raise Denied("unknown-or-consumed-interaction")
+            if connection.execute(
+                "SELECT 1 FROM cancelled_interactions WHERE id=?", (interaction_id,)
+            ).fetchone():
+                raise Denied("interaction-cancelled")
             if not scope["issued_at"] <= now < scope["expires_at"]:
                 raise Denied("expired-at-commit")
             for challenge in expected["challenges"].values():
