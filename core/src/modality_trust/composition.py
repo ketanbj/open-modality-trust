@@ -345,15 +345,14 @@ class CompositionGateway(Gateway):
                 if stored is None or stored[0] != canonical(challenge) or stored[1]:
                     raise Denied("unknown-or-consumed-challenge")
             nonce = secrets.token_hex(16)
-            while nonce == interaction_id or connection.execute(
-                "SELECT 1 FROM challenges WHERE nonce=?", (nonce,)
-            ).fetchone():
+            while (
+                nonce == interaction_id
+                or connection.execute("SELECT 1 FROM challenges WHERE nonce=?", (nonce,)).fetchone()
+            ):
                 nonce = secrets.token_hex(16)
             replacement = dict(old, nonce=nonce, issued_at=now)
             challenges[modality] = replacement
-            connection.execute(
-                "UPDATE challenges SET consumed=1 WHERE nonce=?", (expected_nonce,)
-            )
+            connection.execute("UPDATE challenges SET consumed=1 WHERE nonce=?", (expected_nonce,))
             connection.execute(
                 "INSERT INTO challenges(nonce, document) VALUES (?, ?)", (nonce, canonical(replacement))
             )
