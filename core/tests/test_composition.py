@@ -533,10 +533,20 @@ def test_refresh_reacquires_only_selected_leg(case, modality):
         commit(case)
     with pytest.raises(Denied, match="challenge-replaced"):
         gateway.refresh_challenge(
-            action, original["interaction_id"], modality, expected_nonce=original["challenges"][modality]["nonce"]
+            action,
+            original["interaction_id"],
+            modality,
+            expected_nonce=original["challenges"][modality]["nonce"],
         )
     # Only the selected modality's signed response is replaced.
-    changed = responses(display, controller, action, replacement["challenges"])[modality]
+    if modality == "sight":
+        from openast.handoff import respond
+
+        changed = respond(display, new, action, {"ready": True}, now=now[0])
+    else:
+        from openatt.handoff import respond
+
+        changed = respond(controller, new, action, simulate(new), now=now[0])
     updated = {**evidence, modality: changed}
     restarted = CompositionGateway(
         gateway.database,
